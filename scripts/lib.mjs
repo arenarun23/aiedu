@@ -28,6 +28,7 @@ export function validateApps(apps) {
     if (a.icon != null && !isStr(a.icon, 8)) fail(`${w} icon`);
     if (a.color != null && !COLORS.includes(a.color)) fail(`${w} color 는 ${COLORS.join('/')}`);
     if (a.enabled != null && typeof a.enabled !== 'boolean') fail(`${w} enabled 는 true/false`);
+    if (a.hidden != null && typeof a.hidden !== 'boolean') fail(`${w} hidden 는 true/false`);
     const hasRepo = a.repo != null, hasUrl = a.url != null;
     if (hasRepo === hasUrl) fail(`${w} repo 와 url 중 정확히 하나만 필요합니다`);
     if (hasRepo && !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(a.repo)) fail(`${w} repo 형식(owner/name)`);

@@ -168,7 +168,7 @@ document.addEventListener('touchstart',function(){},{passive:true});
   var count=0;
   function layout(){
     if(!count)return;
-    var maxCols=narrowMQ.matches?(count>8&&innerWidth>=700?3:2):(count>8?5:4), rows=Math.ceil(count/maxCols), cols=Math.ceil(count/rows);
+    var maxCols=narrowMQ.matches?2:4, rows=Math.ceil(count/maxCols), cols=Math.ceil(count/rows);
     var k=[1,1,.68,.5,.42][Math.min(rows,4)];
     var st=document.documentElement.style; st.setProperty('--cols',cols); st.setProperty('--k',k);
   }
@@ -177,6 +177,7 @@ document.addEventListener('touchstart',function(){},{passive:true});
   function msg(t){var li=document.createElement('li');li.className='empty';li.textContent=t;grid.appendChild(li);}
   function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
   fetch('apps.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(apps){
+    apps=apps.filter(function(a){return !a.hidden;}); // hidden: 허브 첫 화면 카드는 숨기고 주소(/id/)만 연다(다른 서비스 안에서 이어지는 앱)
     if(!apps.length){msg('곧 새로운 놀이가 찾아와요! 🎈');return;}
     count=apps.length; layout();
     apps.forEach(function(a,i){
