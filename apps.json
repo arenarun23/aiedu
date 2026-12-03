@@ -6,5 +6,6 @@
   {"id": "word", "name": "끝말잇기 놀이터", "desc": "말랑이와 끝말잇기를 해요", "icon": "🔤", "color": "lilac", "repo": "arenarun23/word", "enabled": true, "exclude": ["source/ko-nouns.txt", "build-extra.mjs"]},
   {"id": "sudoku", "name": "스도쿠 놀이터", "desc": "숫자 퍼즐을 단계별로 풀어요", "icon": "🔢", "color": "lemon", "repo": "arenarun23/sudoku", "enabled": true},
   {"id": "baduk", "name": "꼬마 바둑 교실", "desc": "바둑 규칙을 배우고 AI 친구와 대국해요", "icon": "⚫", "color": "sky", "repo": "arenarun23/baduk", "ref": "hub", "enabled": true},
-  {"id": "game", "name": "놀이터 게임 모음", "desc": "색칠하고 짝 맞추는 미니게임", "icon": "🎮", "color": "peach", "repo": "arenarun23/game", "enabled": true}
+  {"id": "game", "name": "놀이터 게임 모음", "desc": "색칠하고 짝 맞추는 미니게임", "icon": "🎮", "color": "peach", "repo": "arenarun23/game", "enabled": true},
+  {"id": "funin", "name": "과일 썰기", "desc": "쓱쓱 그어서 과일을 잘라요", "icon": "🍉", "color": "pink", "repo": "arenarun23/funin", "enabled": true}
 ]
