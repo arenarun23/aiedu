@@ -43,7 +43,7 @@ for (const a of apps) {
   console.log('⟳', a.id, `오프라인 v${r.version} (${r.files}개, 글꼴 ${r.fonts}개)`);
 }
 writeFileSync('dist/apps.json', JSON.stringify(
-  apps.map(a => ({ id: a.id, name: a.name, desc: a.desc, icon: a.icon, color: a.color, href: a.url || `${a.id}/`, sha: shas[a.id] })), null, 2));
+  apps.map(a => ({ id: a.id, name: a.name, desc: a.desc, icon: a.icon, color: a.color, href: a.url || `${a.id}/`, sha: shas[a.id], hidden: a.hidden || undefined })), null, 2));
 {
   const r = makeSw('hub', 'dist', { skip: hubSkip });
   console.log('⟳ hub', `오프라인 v${r.version} (${r.files}개, 글꼴 ${r.fonts}개)`);
