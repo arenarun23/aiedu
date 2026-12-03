@@ -168,7 +168,7 @@ document.addEventListener('touchstart',function(){},{passive:true});
   var count=0;
   function layout(){
     if(!count)return;
-    var maxCols=narrowMQ.matches?2:4, rows=Math.ceil(count/maxCols), cols=Math.ceil(count/rows);
+    var maxCols=narrowMQ.matches?(count>8&&innerWidth>=700?3:2):(count>8?5:4), rows=Math.ceil(count/maxCols), cols=Math.ceil(count/rows);
     var k=[1,1,.68,.5,.42][Math.min(rows,4)];
     var st=document.documentElement.style; st.setProperty('--cols',cols); st.setProperty('--k',k);
   }
