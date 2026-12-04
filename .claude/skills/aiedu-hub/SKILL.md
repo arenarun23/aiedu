@@ -88,6 +88,12 @@ node scripts/check-updates.mjs                                # 배포본 vs 최
 - 서비스를 추가하면 `<head>` 에 `<script src="../aiedu-log.js"></script>`, `api/_lib/log-core.js` 의 `SERVICES`, `public/admin/admin.js` 의 `SVC` 를 함께 고친다.
 - 이 세션처럼 `GITHUB_TOKEN` 이 환경에 있으면 연결하지 않은 공개 저장소(miro 등)를 빌드가 못 받는다 → `env -u GITHUB_TOKEN npm run build`.
 
+## 방문자 수(오늘·전체) — 허브 첫 화면 아래 (2026-12-04)
+- 허브 footer 의 "👀 오늘 N명 · 전체 N명". 서버 `api/visit.js`(로직 `api/_lib/visit-core.js`), 화면 `public/index.html` 의 `#vcount` 스크립트, 시험 `tests/visit.test.mjs`(7개).
+- **숫자 두 개만 저장**: `aiedu:visit:d:<KST날짜>`(400일 뒤 만료)·`aiedu:visit:total`. 기기 ID·IP 저장 안 함. '하루 한 번'은 기기 localStorage `aiedu-visit-day` 로 거른다(브라우저 데이터를 지우면 다시 셈). 횟수 제한: 같은 망 하루 400번·전체 하루 20000번(매일 바뀌는 IP 해시 키, 만료).
+- **이용 기록(`LOGGING_ENABLED`)과 별개**: Upstash Redis 만 연결돼 있으면 동작, `VISIT_COUNTER=0` 이면 끔. 저장소가 없거나 오류·오프라인이면 숫자를 숨긴다. 기록 거부(DNT·GPC·`aiedu-log-off`) 기기는 더하지 않고 보기만 한다. 안내는 `privacy.html` "첫 화면의 방문자 수".
+- 허브 첫 화면을 연 기기만 센다(서비스를 즐겨찾기로 바로 여는 경우는 빠짐). 폰 세로에서는 footer 가 두 줄이 되어 아래로 18px 늘어난다(원래 스크롤 있는 화면, 태블릿·가로는 변화 0).
+
 ## 보안 (2026-11-04 점검·강화 완료)
 - 상세·점검 결과·사용자 몫: `references/security.md` (**서비스를 고치거나 추가하기 전에 3절 규칙을 읽는다**).
 - 핵심: **외부 호스트 호출 금지**(예외 `inputtools.google.com` 필기 인식 하나) — CSP 가 브라우저에서 차단한다. 글꼴은 `../fonts/<slug>.css`(자체 호스팅), 국기 등 이미지는 앱 저장소 안.

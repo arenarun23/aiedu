@@ -13,6 +13,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const handlers = {
   '/api/log': (await import(pathToFileURL(path.resolve('api/log.js')).href)).default,
   '/api/admin': (await import(pathToFileURL(path.resolve('api/admin.js')).href)).default,
+  '/api/visit': (await import(pathToFileURL(path.resolve('api/visit.js')).href)).default,
 };
 
 http.createServer(async (req, res) => {

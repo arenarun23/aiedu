@@ -115,6 +115,7 @@
     .card:active .go{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--c) 62%,#4a3426);transition-duration:0s}
   }
   .empty{width:100%; text-align:center; font-size:22px; padding:40px 0; list-style:none}
+  .vcount{white-space:nowrap} .vcount b{color:var(--ink); font-variant-numeric:tabular-nums}
   footer{position:relative; z-index:1; text-align:center; padding:4px 16px calc(var(--u)*1.6); color:var(--ink-soft); font-size:clamp(12px,calc(var(--u)*1.5),15px)}
 
   /* 세로 화면·좁은 화면: 2열로 */
@@ -154,8 +155,31 @@
   <ul class="grid" id="grid" aria-live="polite"></ul>
 </main>
 
-<footer>© AIEDU · 즐겁게 놀고, 쑥쑥 자라요 🌱 · <a href="privacy.html" style="color:inherit">이용 기록 안내</a></footer>
+<footer>© AIEDU · 즐겁게 놀고, 쑥쑥 자라요 🌱 · <a href="privacy.html" style="color:inherit">이용 기록 안내</a><span class="vcount" id="vcount" hidden> · 👀 오늘 <b id="vToday">0</b>명 · 전체 <b id="vTotal">0</b>명</span></footer>
 
+<script>
+/* 방문자 수(오늘·전체): 이 기기에서 오늘 처음 열면 1을 더하고, 아니면 읽기만 한다. 숫자 두 개만 저장(기기 ID·IP 저장 안 함).
+   저장소가 연결되지 않았거나 오프라인·오류면 숫자를 숨긴다. 기록 거부(Do Not Track·GPC·aiedu-log-off)면 더하지 않고 보기만 한다. */
+(function () {
+  var box = document.getElementById('vcount'); if (!box || !window.fetch) return;
+  var day; try { day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date()); } catch (e) { day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); }
+  var LS = null; try { LS = window.localStorage; } catch (e) {}
+  var nav = navigator, off = nav.doNotTrack === '1' || nav.globalPrivacyControl === true;
+  try { off = off || (LS && LS.getItem('aiedu-log-off') === '1'); } catch (e) {}
+  var seen = false; try { seen = !!LS && LS.getItem('aiedu-visit-day') === day; } catch (e) {}
+  var post = !off && !seen && !!LS;
+  fetch('api/visit', { method: post ? 'POST' : 'GET', credentials: 'same-origin', cache: 'no-store' })
+    .then(function (r) { return r.status === 200 ? r.json() : null; })
+    .then(function (j) {
+      if (!j || !j.ok) return;
+      if (post && j.counted) { try { LS.setItem('aiedu-visit-day', day); } catch (e) {} }
+      var f = function (n) { return Number(n || 0).toLocaleString('ko-KR'); };
+      document.getElementById('vToday').textContent = f(j.today);
+      document.getElementById('vTotal').textContent = f(j.total);
+      box.hidden = false;
+    }).catch(function () {});
+})();
+</script>
 <script>
 /* 아이폰·아이패드(사파리)에서도 누르는 동안 카드가 내려앉아 보이게(:active 켜기) */
 document.addEventListener('touchstart',function(){},{passive:true});
