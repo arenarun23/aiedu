@@ -1,11 +1,25 @@
 // 저장소 어댑터. 운영: Upstash Redis(REST, 마켓플레이스 연결 시 환경변수 자동 설정). 시험: 메모리.
 // 모든 명령은 [ 'HSET', key, f, v ... ] 형태의 배열이고, exec(cmds) 가 결과 배열을 돌려준다.
 
+// Vercel 마켓플레이스에서 연결할 때 이름 앞에 접두어가 붙을 수 있다(예: STORAGE_KV_REST_API_URL). 기본 이름이 없으면 접두어가 붙은 이름도 찾는다.
+function findPair(env) {
+  for (const k of Object.keys(env)) {
+    const m = /^(.*?)(KV_REST_API|UPSTASH_REDIS_REST)_URL$/.exec(k);
+    if (!m || !env[k]) continue;
+    const t = env[m[1] + m[2] + '_TOKEN'];
+    if (t) return { url: env[k], token: t, name: k };
+  }
+  return null;
+}
 export function restConfig(env = process.env) {
   const url = env.UPSTASH_REDIS_REST_URL || env.KV_REST_API_URL;
   const token = env.UPSTASH_REDIS_REST_TOKEN || env.KV_REST_API_TOKEN;   // 읽기·쓰기 토큰(읽기 전용 토큰 아님)
-  return url && token ? { url: url.replace(/\/$/, ''), token } : null;
+  if (url && token) return { url: url.replace(/\/$/, ''), token };
+  const p = findPair(env);
+  return p ? { url: p.url.replace(/\/$/, ''), token: p.token } : null;
 }
+// 진단용: 저장소 연결에 쓸 수 있는 환경변수 '이름'만 돌려준다(값은 절대 내보내지 않는다)
+export const storeEnvNames = (env = process.env) => Object.keys(env).filter((k) => /(KV_REST_API|UPSTASH_REDIS_REST)_(URL|TOKEN)$/.test(k)).sort();
 
 export function createRestStore(cfg) {
   return {

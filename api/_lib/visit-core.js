@@ -18,6 +18,8 @@ const sameOrigin = (h) => {
 
 export async function handleVisit(ctx) {
   const { env, headers, now, store } = ctx;
+  // 진단: /api/visit?check=1 → 저장소 연결 여부만 알려 준다(비밀값·숫자 외 정보 없음)
+  if (ctx.query && ctx.query.check === '1') return out(200, { ok: true, store: !!store, envNames: ctx.envNames || [], counter: env.VISIT_COUNTER !== '0' }, { 'Cache-Control': 'no-store' });
   if (!store || env.VISIT_COUNTER === '0') return out(204);
   if (ctx.method !== 'GET' && ctx.method !== 'POST') return out(405, 'method', { Allow: 'GET, POST' });
   const day = kstDay(now), dk = `${P}d:${day}`, tk = `${P}total`;

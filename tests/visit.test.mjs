@@ -53,3 +53,14 @@ test('저장하는 키는 숫자와 만료되는 횟수 제한 키뿐(기기·IP
   assert.ok(keys.every((k) => k.startsWith('aiedu:visit:')));
   assert.ok(!JSON.stringify([...store.data.entries()]).includes('203.0.113'));
 });
+test('접두어가 붙은 환경변수 이름(예: STORAGE_KV_REST_API_URL)으로도 저장소를 찾는다', async () => {
+  const { restConfig, storeEnvNames } = await import('../api/_lib/store.js');
+  const env = { STORAGE_KV_REST_API_URL: 'https://x.upstash.io/', STORAGE_KV_REST_API_TOKEN: 'tok', STORAGE_KV_REST_API_READ_ONLY_TOKEN: 'ro' };
+  assert.deepEqual(restConfig(env), { url: 'https://x.upstash.io', token: 'tok' });
+  assert.deepEqual(storeEnvNames(env), ['STORAGE_KV_REST_API_TOKEN', 'STORAGE_KV_REST_API_URL']);
+  assert.equal(restConfig({}), null);
+});
+test('check=1 은 연결 여부와 변수 이름만 알려 준다', async () => {
+  const r = await handleVisit({ method: 'GET', headers: {}, query: { check: '1' }, envNames: ['KV_REST_API_URL'], env: {}, store: null, now: T0 });
+  assert.deepEqual(r.body, { ok: true, store: false, envNames: ['KV_REST_API_URL'], counter: true });
+});
